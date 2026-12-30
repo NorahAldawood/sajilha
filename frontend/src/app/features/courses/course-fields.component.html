@@ -1,0 +1,143 @@
+<div [formGroup]="form()" class="form">
+  <div class="grid-3">
+    <div class="field">
+      <label>{{ 'course.form.code' | t }}</label>
+      <input
+        type="text"
+        formControlName="code"
+        [class]="courseClass('code')"
+        maxlength="20"
+        [placeholder]="'course.form.codePlaceholder' | t"
+        [attr.aria-label]="'course.form.code' | t"
+      />
+      <app-field-error [control]="form().controls.code" [submitted]="submitted()" />
+    </div>
+    <div class="field wide">
+      <label>{{ 'course.form.name' | t }}</label>
+      <input
+        type="text"
+        formControlName="name"
+        [class]="courseClass('name')"
+        maxlength="150"
+        [attr.aria-label]="'course.form.name' | t"
+      />
+      <app-field-error [control]="form().controls.name" [submitted]="submitted()" />
+    </div>
+    <div class="field">
+      <label>{{ 'course.form.credits' | t }}</label>
+      <input
+        type="number"
+        formControlName="creditHours"
+        [class]="courseClass('creditHours')"
+        min="0"
+        max="12"
+        [attr.aria-label]="'course.form.credits' | t"
+      />
+      <app-field-error [control]="form().controls.creditHours" [submitted]="submitted()" />
+    </div>
+  </div>
+
+  <div class="row between">
+    <h3>{{ 'course.form.sections' | t }}</h3>
+    <button type="button" class="btn small" (click)="addSection()">
+      + {{ 'course.form.addSection' | t }}
+    </button>
+  </div>
+
+  <div formArrayName="sections" class="sections">
+    @for (section of form().controls.sections.controls; track section; let i = $index) {
+      <fieldset [formGroupName]="i" class="section">
+        <legend>
+          {{ 'course.form.section' | t }} {{ section.controls.sectionNumber.value || i + 1 }}
+        </legend>
+        <div class="grid-4">
+          <div class="field">
+            <label>{{ 'course.form.sectionNumber' | t }}</label>
+            <input
+              type="text"
+              formControlName="sectionNumber"
+              maxlength="20"
+              [class]="sectionClass(i, 'sectionNumber')"
+              [attr.aria-label]="'course.form.sectionNumber' | t"
+            />
+            <app-field-error [control]="section.controls.sectionNumber" [submitted]="submitted()" />
+          </div>
+          <div class="field">
+            <label>{{ 'course.form.crn' | t }}</label>
+            <input
+              type="text"
+              formControlName="crn"
+              maxlength="20"
+              dir="ltr"
+              inputmode="numeric"
+              [class]="sectionClass(i, 'crn')"
+              [attr.aria-label]="'course.form.crn' | t"
+            />
+            <app-field-error [control]="section.controls.crn" [submitted]="submitted()" />
+          </div>
+          <div class="field">
+            <label>{{ 'course.form.instructor' | t }}</label>
+            <input
+              type="text"
+              formControlName="instructor"
+              maxlength="100"
+              [attr.aria-label]="'course.form.instructor' | t"
+            />
+          </div>
+          <div class="field">
+            <label>{{ 'course.form.status' | t }}</label>
+            <select formControlName="status" [attr.aria-label]="'course.form.status' | t">
+              <option value="OPEN">{{ 'common.open' | t }}</option>
+              <option value="CLOSED">{{ 'common.closed' | t }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="label">{{ 'course.form.meetings' | t }}</div>
+        <div formArrayName="meetings" class="meetings" [class]="sectionClass(i, 'meetings')">
+          @for (m of section.controls.meetings.controls; track m; let j = $index) {
+            <div [formGroupName]="j" class="meeting">
+              <select formControlName="day" [attr.aria-label]="'course.form.day' | t">
+                <option [ngValue]="null" disabled>{{ 'course.form.day' | t }}</option>
+                @for (d of days; track d) {
+                  <option [ngValue]="d">{{ 'day.' + d | t }}</option>
+                }
+              </select>
+              <app-time-select formControlName="start" [label]="'course.form.start' | t" />
+              <app-time-select formControlName="end" [label]="'course.form.end' | t" />
+              <input
+                type="text"
+                formControlName="location"
+                maxlength="60"
+                [placeholder]="'course.form.location' | t"
+                [attr.aria-label]="'course.form.location' | t"
+              />
+              <button
+                type="button"
+                class="btn small ghost"
+                (click)="removeMeeting(section, j)"
+                [attr.aria-label]="'common.remove' | t"
+              >
+                ✕
+              </button>
+              <app-field-error class="span" [control]="m.controls.day" [submitted]="submitted()" />
+              <app-field-error class="span" [control]="m.controls.end" [submitted]="submitted()" />
+            </div>
+          } @empty {
+            <p class="hint">{{ 'course.form.noMeetings' | t }}</p>
+          }
+        </div>
+        <div class="row between">
+          <button type="button" class="btn small" (click)="addMeeting(section)">
+            + {{ 'course.form.addMeeting' | t }}
+          </button>
+          @if (form().controls.sections.length > 1) {
+            <button type="button" class="link danger-link" (click)="removeSection(i)">
+              {{ 'common.remove' | t }}
+            </button>
+          }
+        </div>
+      </fieldset>
+    }
+  </div>
+</div>

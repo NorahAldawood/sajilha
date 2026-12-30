@@ -1,0 +1,118 @@
+<div class="page-head">
+  <h2 style="margin: 0">{{ 'builder.title' | t }}</h2>
+</div>
+<p class="lead">{{ 'builder.lead' | t }}</p>
+
+@if (loading() || error() || !courses().length) {
+  <app-state
+    [loading]="loading()"
+    [error]="error()"
+    [empty]="!courses().length"
+    [emptyText]="'builder.empty' | t"
+  >
+    <a empty-action routerLink="../courses" class="btn">{{ 'plan.tab.courses' | t }}</a>
+  </app-state>
+}
+
+@if (!loading() && courses().length) {
+  <div class="layout">
+    <section class="week card">
+      <div class="week-head">
+        <strong>{{ 'builder.picked' | t: { n: pickedCount(), total: courses().length } }}</strong>
+        <span class="muted">{{ 'builder.credits' | t: { n: credits() } }}</span>
+      </div>
+      @if (clashPairs().length) {
+        <p class="clash-note" role="alert" data-testid="builder-clash">
+          {{ 'builder.clashNote' | t }} {{ clashPairs().join('، ') }}
+        </p>
+      }
+      <app-week-calendar [sections]="week()" [workingDays]="ctx.workingDays()" />
+      <div class="week-foot">
+        <button
+          type="button"
+          class="btn primary"
+          [disabled]="!ready() || saving()"
+          (click)="useSchedule()"
+          data-testid="builder-use"
+        >
+          {{ 'builder.use' | t }}
+        </button>
+        @if (!ready()) {
+          <span class="hint">{{
+            (clashPairs().length ? 'builder.fixClash' : 'builder.pickAll') | t
+          }}</span>
+        }
+      </div>
+    </section>
+
+    <div class="courses">
+      @for (c of courses(); track c.id) {
+        <section class="card course" [attr.data-testid]="'builder-course-' + c.code">
+          <header>
+            <div class="title">
+              <strong class="code">{{ c.code }}</strong> <span class="muted">{{ c.name }}</span>
+            </div>
+            <span class="muted small">{{ c.sections.length }} {{ 'builder.sections' | t }}</span>
+          </header>
+          <ul class="sections">
+            @for (s of c.sections; track s.id) {
+              @let clash = clashWith(c, s);
+              @let rank = backupRank(c, s);
+              <li
+                [class.picked]="isPicked(c, s)"
+                [class.clash]="clash.length > 0"
+                [class.closed]="s.status === 'CLOSED'"
+                (mouseenter)="hover.set({ courseId: c.id, sectionId: s.id! })"
+                (mouseleave)="hover.set(null)"
+              >
+                <button
+                  type="button"
+                  class="pick"
+                  (click)="pick(c, s)"
+                  (focus)="hover.set({ courseId: c.id, sectionId: s.id! })"
+                  (blur)="hover.set(null)"
+                  [attr.aria-pressed]="isPicked(c, s)"
+                  [attr.data-testid]="'pick-' + c.code + '-' + s.sectionNumber"
+                >
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="info">
+                    <span class="line1">
+                      <b>{{ 'builder.section' | t }} {{ s.sectionNumber }}</b>
+                      @if (s.crn) {
+                        <span class="muted">CRN {{ s.crn }}</span>
+                      }
+                      <span class="pill" [class.bad]="s.status === 'CLOSED'">{{
+                        (s.status === 'OPEN' ? 'common.open' : 'common.closed') | t
+                      }}</span>
+                    </span>
+                    <span class="line2"
+                      ><bdi>{{ time(s) }}</bdi>
+                      @if (s.instructor) {
+                        · {{ s.instructor }}
+                      }
+                    </span>
+                    @if (clash.length) {
+                      <span class="clash-badge"
+                        >{{ 'builder.clashWith' | t }} {{ clash.join('، ') }}</span
+                      >
+                    }
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="backup"
+                  [class.on]="rank > 0"
+                  (click)="toggleBackup(c, s)"
+                  [attr.aria-pressed]="rank > 0"
+                  [attr.data-testid]="'backup-' + c.code + '-' + s.sectionNumber"
+                >
+                  {{ rank > 0 ? ('builder.backupN' | t: { n: rank }) : ('builder.backup' | t) }}
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  </div>
+}

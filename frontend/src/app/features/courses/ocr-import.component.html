@@ -1,0 +1,103 @@
+<div class="page-head">
+  <h2 style="margin: 0">{{ 'ocr.title' | t }}</h2>
+  <a routerLink="../" class="btn ghost small">{{ 'common.back' | t }}</a>
+</div>
+<p class="lead">{{ (screenshots() ? 'ocr.leadAi' : 'ocr.lead') | t }}</p>
+
+<div>
+  <section class="card upload">
+    <label class="btn primary file">
+      <input
+        type="file"
+        [accept]="accept"
+        (change)="onFile($event)"
+        data-testid="ocr-file"
+        [disabled]="reading()"
+      />
+      {{ 'ocr.choose' | t }}
+    </label>
+    <span class="hint">{{ (screenshots() ? 'ocr.fileTypesAi' : 'ocr.fileTypes') | t }}</span>
+    <a href="/api/import/template" download class="small" data-testid="template-link">{{
+      'ocr.template' | t
+    }}</a>
+    <a routerLink="../new" class="small">{{ 'ocr.manual' | t }}</a>
+  </section>
+</div>
+
+<div style="margin-top: 1rem">
+  <app-state
+    [loading]="reading()"
+    [loadingText]="'ocr.reading' | t"
+    [error]="error()"
+    (retry)="error.set(null)"
+  >
+    @if (result(); as r) {
+      <div class="stack">
+        @for (w of r.warnings; track w.code) {
+          <p
+            class="alert"
+            [class.warn]="w.code !== 'OCR_NOTHING_FOUND'"
+            [class.bad]="w.code === 'OCR_NOTHING_FOUND'"
+            role="status"
+          >
+            {{ w.message }}
+          </p>
+        }
+
+        @if (picking()) {
+          <app-section-picker [drafts]="r.courses" (picks)="picked($event)" />
+        }
+
+        @if (reviews().length) {
+          <div class="row between">
+            <h3>{{ 'ocr.review' | t }}</h3>
+            @if (r.courses.length && sectionTotal(r) > pickAbove) {
+              <button type="button" class="link" (click)="repick()">{{ 'pick.again' | t }}</button>
+            }
+          </div>
+          <p class="hint">{{ 'ocr.reviewLead' | t }}</p>
+          <div class="review">
+            @for (rv of reviews(); track rv) {
+              <article class="card" [class.saved]="rv.saved">
+                @if (rv.draft.missingFields.length || sectionMissing(rv.draft).length) {
+                  <div class="alert bad">
+                    <strong>{{ 'ocr.missingTitle' | t }}</strong>
+                    <ul class="missing-list">
+                      @for (f of rv.draft.missingFields; track f) {
+                        <li>{{ missingLabel(f) }}</li>
+                      }
+                      @for (m of sectionMissing(rv.draft); track m) {
+                        <li>{{ m }}</li>
+                      }
+                    </ul>
+                  </div>
+                }
+                @if (rv.saved) {
+                  <p class="alert info">
+                    {{ 'ocr.savedCourse' | t: { code: rv.form.controls.code.value } }}
+                  </p>
+                } @else {
+                  <app-course-fields
+                    [form]="rv.form"
+                    [submitted]="rv.submitted"
+                    [courseConfidence]="rv.draft.fieldConfidence"
+                    [sectionDrafts]="rv.draft.sections"
+                  />
+                  @if (rv.error) {
+                    <p class="alert bad" role="alert">{{ rv.error }}</p>
+                  }
+                  <div class="row" style="margin-top: 0.8rem">
+                    <button type="button" class="btn primary" (click)="save(rv)">
+                      {{ 'ocr.saveCourse' | t }}
+                    </button>
+                  </div>
+                }
+              </article>
+            }
+          </div>
+          <a routerLink="../" class="btn">{{ 'courses.title' | t }} →</a>
+        }
+      </div>
+    }
+  </app-state>
+</div>

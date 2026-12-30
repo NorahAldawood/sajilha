@@ -1,0 +1,54 @@
+# ---------- secrets: never commit these ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+secrets/
+application-local.yml
+application-prod.yml
+
+# ---------- database dumps / backups (may contain real user data) ----------
+*.sql.gz
+*.dump
+backups/
+
+# ---------- build output ----------
+target/
+dist/
+out/
+build/
+frontend/.angular/
+frontend/coverage/
+backend/src/main/resources/static/
+
+# ---------- dependencies ----------
+node_modules/
+
+# ---------- tests ----------
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+
+# ---------- IDE & OS ----------
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.swp
+
+# ---------- logs ----------
+*.log
+logs/
+# server address remembered by deploy-to-oracle.bat
+deploy/oracle-ip.txt
+
+*.bundle
+push-to-github.bat

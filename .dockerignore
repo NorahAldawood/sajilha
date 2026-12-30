@@ -1,0 +1,16 @@
+.git
+.github
+**/node_modules
+**/target
+**/dist
+frontend/.angular
+frontend/test-results
+frontend/playwright-report
+**/*.log
+.env
+.env.*
+!.env.example
+docs
+backups
+learning
+*.bundle

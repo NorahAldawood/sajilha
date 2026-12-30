@@ -1,0 +1,35 @@
+# Runs PostgreSQL + Sajjilha locally.
+#   cp .env.example .env   # then put real values in .env (never commit it)
+#   docker compose up --build
+# The app is then on http://localhost:8080
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sajjilha
+      POSTGRES_USER: ${SAJJILHA_DB_USER:-sajjilha}
+      POSTGRES_PASSWORD: ${SAJJILHA_DB_PASSWORD:?Set SAJJILHA_DB_PASSWORD in .env}
+    volumes:
+      - pgdata-sajjilha:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d sajjilha"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Not published to the host: only the app container can reach the database.
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      SAJJILHA_DB_URL: jdbc:postgresql://db:5432/sajjilha
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata-sajjilha:

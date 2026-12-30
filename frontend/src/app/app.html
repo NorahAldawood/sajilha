@@ -1,0 +1,111 @@
+<a class="skip" href="#main">{{ 'nav.skip' | t }}</a>
+
+<header class="top">
+  <div class="bar">
+    <a routerLink="/" class="brand">
+      <span class="wordmark" lang="ar">سجلها</span>
+    </a>
+    <nav class="nav">
+      @if (auth.isSignedIn()) {
+        <a
+          routerLink="/plans"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          >{{ 'nav.plans' | t }}</a
+        >
+        @if (auth.me()?.admin) {
+          <a routerLink="/admin" routerLinkActive="active" data-testid="admin-link">{{
+            'nav.admin' | t
+          }}</a>
+        }
+        @if (auth.isGuest()) {
+          <a routerLink="/register" class="btn small primary">{{ 'auth.register.title' | t }}</a>
+          <a routerLink="/login" class="nav-link">{{ 'nav.signIn' | t }}</a>
+        } @else {
+          <button type="button" class="nav-link" (click)="signOut()">
+            {{ 'nav.signOut' | t }}
+          </button>
+        }
+      } @else if (!url().startsWith('/login')) {
+        <a routerLink="/login" class="btn small primary">{{ 'nav.signIn' | t }}</a>
+      }
+      <div class="lang" role="group" [attr.aria-label]="'lang.label' | t">
+        <button
+          type="button"
+          [class.on]="i18n.lang() === 'en'"
+          [attr.aria-pressed]="i18n.lang() === 'en'"
+          lang="en"
+          (click)="i18n.lang() !== 'en' && i18n.toggle()"
+        >
+          EN
+        </button>
+        <button
+          type="button"
+          [class.on]="i18n.lang() === 'ar'"
+          [attr.aria-pressed]="i18n.lang() === 'ar'"
+          lang="ar"
+          (click)="i18n.lang() !== 'ar' && i18n.toggle()"
+        >
+          ع
+        </button>
+      </div>
+      @if (auth.me(); as me) {
+        @if (me.role === 'USER') {
+          <a class="who" routerLink="/account">
+            <span class="avatar" aria-hidden="true">{{ initial() }}</span>
+            <span class="who-name">{{ me.displayName || me.email }}</span>
+          </a>
+        }
+      }
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="main" [class.container]="!wide()" tabindex="-1">
+  <router-outlet />
+</main>
+
+<div class="toasts" aria-live="polite">
+  @for (t of ui.toasts(); track t.id) {
+    <div class="toast {{ t.kind }}" role="status">
+      <span>{{ t.text }}</span>
+      <button
+        type="button"
+        class="x"
+        (click)="ui.dismiss(t.id)"
+        [attr.aria-label]="'common.close' | t"
+      >
+        ×
+      </button>
+    </div>
+  }
+</div>
+
+@if (ui.confirmRequest(); as req) {
+  <div class="backdrop" (click)="ui.answer(false)"></div>
+  <div
+    class="dialog"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="dlg-title"
+    aria-describedby="dlg-msg"
+  >
+    <h2 id="dlg-title">{{ req.title }}</h2>
+    <p id="dlg-msg">{{ req.message }}</p>
+    <div class="actions">
+      <button type="button" class="btn" (click)="ui.answer(false)">
+        {{ 'common.cancel' | t }}
+      </button>
+      <button
+        type="button"
+        class="btn"
+        [class.danger]="req.danger"
+        [class.primary]="!req.danger"
+        (click)="ui.answer(true)"
+        autofocus
+      >
+        {{ req.confirmLabel }}
+      </button>
+    </div>
+  </div>
+}

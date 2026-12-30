@@ -1,0 +1,82 @@
+<section class="hero">
+  <div class="hero-in">
+    <div class="hero-text">
+      <h1 data-testid="slogan">{{ 'app.tagline' | t }}</h1>
+      <div class="cta">
+        <button
+          type="button"
+          class="btn gold big"
+          data-testid="start-plan"
+          [disabled]="busy() !== null"
+          (click)="start()"
+        >
+          {{ busy() === 'start' ? ('common.loading' | t) : ('landing.start' | t) }}
+        </button>
+        <button
+          type="button"
+          class="btn big light"
+          data-testid="try-demo"
+          [disabled]="busy() !== null"
+          (click)="tryDemo()"
+        >
+          {{ busy() === 'demo' ? ('common.loading' | t) : ('landing.try' | t) }}
+        </button>
+      </div>
+      @if (error()) {
+        <p class="alert bad" role="alert">{{ error() }}</p>
+      }
+    </div>
+
+    <!-- What the assistant shows on registration day (illustration with sample values). -->
+    <div class="slip" aria-hidden="true">
+      <p class="slip-day">{{ 'landing.slipDay' | t }}</p>
+      <dl class="slip-facts">
+        <div>
+          <dt>{{ 'reg.courseCode' | t }}</dt>
+          <dd dir="ltr">CS 230</dd>
+        </div>
+        <div>
+          <dt>{{ 'reg.sectionLabel' | t }}</dt>
+          <dd dir="ltr">2</dd>
+        </div>
+      </dl>
+      <div class="slip-crn">
+        <span>{{ 'reg.crn' | t }}</span>
+        <b dir="ltr">30202</b>
+      </div>
+      <ol class="slip-queue">
+        <li class="done">
+          <span dir="ltr">MATH 201</span><em>{{ 'landing.slipDone' | t }}</em>
+        </li>
+        <li class="now">
+          <span dir="ltr">CS 230</span><em>{{ 'landing.slipNow' | t }}</em>
+        </li>
+        <li>
+          <span dir="ltr">STAT 220</span><em>{{ 'landing.slipNext' | t }}</em>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="how" aria-labelledby="how-title">
+  <h2 id="how-title">{{ 'landing.how' | t }}</h2>
+  <ol class="steps">
+    <li>
+      <h3>{{ 'landing.s1' | t }}</h3>
+      <p>{{ 'landing.s1d' | t }}</p>
+    </li>
+    <li>
+      <h3>{{ 'landing.s2' | t }}</h3>
+      <p>{{ 'landing.s2d' | t }}</p>
+    </li>
+    <li>
+      <h3>{{ 'landing.s3' | t }}</h3>
+      <p>{{ 'landing.s3d' | t }}</p>
+    </li>
+    <li>
+      <h3>{{ 'landing.s4' | t }}</h3>
+      <p>{{ 'landing.s4d' | t }}</p>
+    </li>
+  </ol>
+</section>

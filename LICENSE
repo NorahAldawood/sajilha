@@ -1,0 +1,10 @@
+Copyright (c) 2026 Norah Aldawood. All rights reserved.
+
+This repository is published for viewing and evaluation. No permission is granted to copy, modify,
+distribute, or use the source code, in whole or in part, without the prior written permission of the
+copyright holder.
+
+Third-party components keep their own licenses:
+  - Amiri font: SIL Open Font License 1.1 (distributed through npm)
+  - IBM Plex Sans Arabic font: SIL Open Font License 1.1 (distributed through npm)
+  - Libraries listed in backend/pom.xml and frontend/package.json: their respective licenses

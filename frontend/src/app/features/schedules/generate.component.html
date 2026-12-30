@@ -1,0 +1,172 @@
+<div class="page-head">
+  <h2 class="no-top">{{ 'gen.title' | t }}</h2>
+  <button type="button" class="btn" (click)="run()" [disabled]="loading()">
+    {{ 'gen.run' | t }}
+  </button>
+</div>
+
+@if (courses().length) {
+  <app-course-picker
+    [courses]="courses()"
+    [disabled]="toggling()"
+    (toggled)="toggleCourse($event)"
+  />
+}
+
+<app-state
+  [loading]="loading()"
+  [loadingText]="'gen.running' | t"
+  [error]="error()"
+  (retry)="run()"
+>
+  @if (result(); as r) {
+    @if (r.totalValid === 0) {
+      <section class="card none" data-testid="no-schedule">
+        <h3 class="no-top">{{ 'gen.none' | t }}</h3>
+        <p>{{ 'gen.noneLead' | t }}</p>
+        <ul>
+          @for (reason of r.diagnostics.reasons; track $index) {
+            <li>
+              <strong>{{ reason.message }}</strong>
+            </li>
+          }
+        </ul>
+        <div class="row">
+          <a routerLink="../courses" class="btn">{{ 'gen.fix' | t }}</a>
+          <a routerLink="../preferences" class="btn">{{ 'gen.fixPrefs' | t }}</a>
+        </div>
+      </section>
+    } @else {
+      <div class="summary">
+        <p>
+          <strong data-testid="total-valid">{{
+            'gen.summary' | t: { total: r.totalValid }
+          }}</strong>
+        </p>
+        @for (reason of r.diagnostics.reasons; track $index) {
+          <p class="alert warn small">{{ reason.message }}</p>
+        }
+      </div>
+
+      <div class="toolbar">
+        <label class="row"
+          >{{ 'gen.sort' | t }}
+          <select [value]="sort()" (change)="sort.set($any($event.target).value)">
+            <option value="score">{{ 'gen.sort.score' | t }}</option>
+            <option value="gaps">{{ 'gen.sort.gaps' | t }}</option>
+            <option value="days">{{ 'gen.sort.days' | t }}</option>
+            <option value="earliest">{{ 'gen.sort.earliest' | t }}</option>
+          </select>
+        </label>
+        @if (compareSet().length >= 2) {
+          <button type="button" class="btn primary small" (click)="comparing.set(true)">
+            {{ 'gen.compareSelected' | t: { n: compareSet().length } }}
+          </button>
+        }
+      </div>
+      <details class="how">
+        <summary>{{ 'gen.how' | t }}</summary>
+        <p>{{ 'gen.how.body' | t }}</p>
+        <p class="muted">{{ 'gen.how.note' | t }}</p>
+      </details>
+
+      @if (comparing() && compared().length >= 2) {
+        <section class="card compare" aria-labelledby="cmp">
+          <div class="row between">
+            <h3 id="cmp" class="no-top">{{ 'compare.title' | t }}</h3>
+            <button type="button" class="btn small ghost" (click)="comparing.set(false)">
+              {{ 'common.close' | t }}
+            </button>
+          </div>
+          <div class="cmp-grid" [style.--n]="compared().length">
+            @for (s of compared(); track s.signature) {
+              <div class="cmp-col">
+                <h4>{{ 'gen.rank' | t: { rank: s.rank } }} · {{ s.score.total }}/100</h4>
+                <app-week-calendar
+                  [sections]="s.sections"
+                  [workingDays]="ctx.workingDays()"
+                  [compact]="true"
+                />
+                <app-stats [stats]="s.stats" />
+                <button
+                  type="button"
+                  class="btn primary small"
+                  (click)="keep(s, true)"
+                  [disabled]="busy()"
+                >
+                  {{ 'gen.select' | t }}
+                </button>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <ol class="results">
+        @for (s of shown(); track s.signature) {
+          <li class="card result" [attr.data-rank]="s.rank">
+            <div class="head">
+              <span class="rank">{{ 'gen.rank' | t: { rank: s.rank } }}</span>
+              <span class="score">{{ s.score.total }}<small>/100</small></span>
+              <span class="facts muted">{{
+                'gen.facts'
+                  | t
+                    : {
+                        credits: s.stats.creditHours,
+                        days: s.stats.daysUsed.length,
+                        gaps: s.stats.totalGapMinutes,
+                      }
+              }}</span>
+              <label class="check cmp"
+                ><input
+                  type="checkbox"
+                  [checked]="compareSet().includes(s.signature)"
+                  [disabled]="!compareSet().includes(s.signature) && compareSet().length >= 3"
+                  (change)="toggleCompare(s)"
+                />
+                {{ 'gen.compare' | t }}</label
+              >
+            </div>
+            <app-week-calendar
+              [sections]="s.sections"
+              [workingDays]="ctx.workingDays()"
+              [compact]="true"
+            />
+            <div class="row actions">
+              <button
+                type="button"
+                class="btn primary small"
+                (click)="keep(s, true)"
+                [disabled]="busy()"
+                data-testid="select-schedule"
+              >
+                {{ 'gen.select' | t }}
+              </button>
+              <button type="button" class="btn small" (click)="keep(s, false)" [disabled]="busy()">
+                {{ 'gen.save' | t }}
+              </button>
+              <button
+                type="button"
+                class="link"
+                (click)="toggleWhy(s)"
+                [attr.aria-expanded]="expanded() === s.signature"
+              >
+                {{ 'gen.why' | t }}
+              </button>
+            </div>
+            @if (expanded() === s.signature) {
+              <app-score [score]="s.score" />
+            }
+          </li>
+        }
+      </ol>
+      @if (visible() < sorted().length) {
+        <div class="row center">
+          <button type="button" class="btn" (click)="visible.set(visible() + 6)">
+            {{ 'gen.loadMore' | t }}
+          </button>
+        </div>
+      }
+    }
+  }
+</app-state>

@@ -1,0 +1,104 @@
+.no-top {
+  margin: 0;
+}
+.small {
+  font-size: 0.85rem;
+}
+.none {
+  border-color: #fecaca;
+  background: var(--danger-bg);
+}
+.summary p {
+  margin: 0.2rem 0;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+  margin-block: 0.8rem;
+}
+.toolbar select {
+  width: auto;
+}
+.results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+}
+.result {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.rank {
+  font-weight: 800;
+  color: var(--accent);
+}
+.score {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.score small {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.facts {
+  font-size: 0.8rem;
+  flex: 1;
+}
+.cmp {
+  font-size: 0.85rem;
+}
+.actions {
+  gap: 0.5rem;
+}
+.center {
+  justify-content: center;
+  margin-top: 1rem;
+}
+.compare {
+  margin-block-end: 1rem;
+  border-color: var(--accent-soft);
+}
+.cmp-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 1rem;
+}
+.cmp-col {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+.cmp-col h4 {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .cmp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.how {
+  margin-block: -0.2rem 0.9rem;
+  font-size: 0.9rem;
+  max-width: 46rem;
+}
+.how summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  width: fit-content;
+}
+.how p {
+  margin: 0.4rem 0 0;
+}

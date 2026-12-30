@@ -1,0 +1,57 @@
+<h2 style="margin-top: 0">{{ 'prefs.title' | t }}</h2>
+<p class="lead">{{ 'prefs.lead' | t }}</p>
+
+<div class="card counter" aria-live="polite">
+  @if (counting()) {
+    <span class="muted">{{ 'prefs.counting' | t }}</span>
+  } @else if (preview(); as p) {
+    <span class="count" [class.zero]="p.matchingSchedules === 0" data-testid="match-count">
+      {{ (p.truncated ? 'prefs.matchingMany' : 'prefs.matching') | t: { n: p.matchingSchedules } }}
+    </span>
+    @for (r of p.reasons; track r.code) {
+      <span class="muted">{{ r.message }}</span>
+    }
+  }
+  <button type="button" class="btn primary" (click)="save()" [disabled]="busy()">
+    {{ 'prefs.saveGenerate' | t }}
+  </button>
+</div>
+
+<form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate style="margin-top: 1rem">
+  <fieldset>
+    <legend>{{ 'prefs.window' | t }}</legend>
+    <div class="times">
+      <div class="field">
+        <span class="label">{{ 'prefs.from' | t }}</span>
+        <app-time-select [label]="'prefs.from' | t" [optional]="true" formControlName="from" />
+        <app-field-error [control]="form.controls.from" [submitted]="submitted()" />
+      </div>
+      <div class="field">
+        <span class="label">{{ 'prefs.to' | t }}</span>
+        <app-time-select [label]="'prefs.to' | t" [optional]="true" formControlName="to" />
+        <app-field-error [control]="form.controls.to" [submitted]="submitted()" />
+      </div>
+    </div>
+    <label class="check"
+      ><input type="checkbox" formControlName="strictTimeWindow" />
+      {{ 'prefs.strictWindow' | t }}</label
+    >
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ 'prefs.daysOff' | t }}</legend>
+    <div class="days">
+      @for (d of days; track d) {
+        <label
+          ><input type="checkbox" [checked]="isOff(d)" (change)="toggleDay(d)" /><span>{{
+            'day.' + d | t
+          }}</span></label
+        >
+      }
+    </div>
+  </fieldset>
+
+  @if (error()) {
+    <p class="alert bad" role="alert">{{ error() }}</p>
+  }
+</form>

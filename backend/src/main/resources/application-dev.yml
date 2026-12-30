@@ -1,0 +1,15 @@
+# Local development profile: SPRING_PROFILES_ACTIVE=dev
+
+spring:
+  jpa:
+    show-sql: false
+
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false               # localhost is plain HTTP
+
+logging:
+  level:
+    com.sajjilha: DEBUG

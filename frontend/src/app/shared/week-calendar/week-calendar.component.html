@@ -1,0 +1,76 @@
+@if (!compact()) {
+  <div class="toolbar" role="group">
+    <button type="button" class="chip" [class.on]="mode() === 'week'" (click)="setMode('week')">
+      {{ 'schedule.view.week' | t }}
+    </button>
+    <button type="button" class="chip" [class.on]="mode() === 'day'" (click)="setMode('day')">
+      {{ 'schedule.view.day' | t }}
+    </button>
+    @if (mode() === 'day') {
+      <span class="day-picker">
+        @for (d of days(); track d) {
+          <button
+            type="button"
+            class="chip small"
+            [class.on]="visibleDays()[0] === d"
+            (click)="pick(d)"
+          >
+            {{ 'dayShort.' + d | t }}
+          </button>
+        }
+      </span>
+    }
+  </div>
+}
+
+<div
+  class="calendar"
+  [class.compact]="compact()"
+  [style.--cols]="visibleDays().length"
+  [style.--rows]="hours().labels.length"
+>
+  <div class="corner"></div>
+  @for (d of visibleDays(); track d) {
+    <div class="day-head">{{ (compact() ? 'dayShort.' : 'day.') + d | t }}</div>
+  }
+
+  <div class="times">
+    @for (label of hours().labels; track label) {
+      <div class="time">
+        <bdi dir="ltr">{{ label }}</bdi>
+      </div>
+    }
+  </div>
+
+  @for (d of visibleDays(); track d) {
+    <div class="day-col" [attr.data-day]="d">
+      @for (b of blocksFor(d); track b.key) {
+        <div
+          class="block c{{ b.colorIndex }}"
+          [class.dimmed]="b.dimmed"
+          [style.top.%]="b.topPct"
+          [style.height.%]="b.heightPct"
+          [attr.title]="b.code + ' (' + b.section + ') ' + b.time"
+        >
+          <span class="code" dir="ltr">{{ b.code }}</span>
+          @if (!compact()) {
+            <span class="meta">{{ 'reg.section' | t: { n: b.section } }}</span>
+            <bdi dir="ltr" class="meta">{{ b.time }}</bdi>
+            @if (b.location) {
+              <span class="meta">{{ b.location }}</span>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (unscheduled().length && !compact()) {
+  <p class="unscheduled">
+    {{ 'course.form.noMeetings' | t }}:
+    @for (s of unscheduled(); track s.sectionId) {
+      <strong>{{ s.courseCode }}</strong>&nbsp;
+    }
+  </p>
+}
